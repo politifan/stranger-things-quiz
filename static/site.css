@@ -26,7 +26,7 @@ button { font: inherit; }
 .brand { display: flex; align-items: center; gap: .6rem; white-space: nowrap; text-decoration: none; color: var(--ink); font-size: .75rem; font-weight: 800; letter-spacing: .17em; }
 .brand > span { width: .53rem; aspect-ratio: 1; border-radius: 50%; background: var(--red); box-shadow: 0 0 1rem var(--red); }
 .brand small { color: var(--muted); font-size: inherit; font-weight: 500; }
-nav { display: flex; gap: clamp(.9rem, 4vw, 2.3rem); }
+nav { display: flex; gap: clamp(.9rem, 4vw, 2.3rem); margin-left: auto; }
 nav a { color: var(--muted); text-decoration: none; font-size: .9rem; white-space: nowrap; }
 nav a:hover, .plain:hover { color: var(--red); }
 .hero {
@@ -108,6 +108,41 @@ aside.custom { margin-top: .8rem; }
 .show { margin-top: 1rem; }
 .show a { color: var(--red); }
 .footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.8rem; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.account-actions, .save-result { display: flex; align-items: center; gap: 1rem; }
+.account-actions { margin-left: clamp(.5rem, 2vw, 1.3rem); }
+.account-actions .button { padding: .45rem .9rem; min-height: 2.45rem; }
+button.plain, .dismiss { background: none; border: 0; padding: 0; cursor: pointer; }
+.save-result { flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: 1.4rem; color: var(--muted); font-size: .9rem; }
+.save-result .plain, dialog .plain { text-decoration: underline; text-underline-offset: .25em; color: var(--red); }
+.save-result :empty { display: none; }
+dialog {
+    width: min(100% - 2rem, 30rem); padding: clamp(1.3rem, 4vw, 2.2rem);
+    color: var(--ink); background: linear-gradient(145deg, #281920, var(--panel) 55%);
+    border: 1px solid #674954; border-radius: .75rem; overscroll-behavior: contain;
+}
+dialog:has(#history) { width: min(100% - 2rem, 37rem); }
+dialog::backdrop { background: #08060bcb; backdrop-filter: blur(5px); }
+.dismiss { position: absolute; top: .65rem; right: .65rem; width: 2.5rem; height: 2.5rem; color: var(--muted); font-size: 1.6rem; line-height: 1; }
+.dismiss:hover { color: var(--ink); }
+dialog h2 { font-size: clamp(2.15rem, 7vw, 3.2rem); margin-block: .35em; font-weight: 400; overflow-wrap: anywhere; }
+dialog h3 { font: 650 1rem system-ui, sans-serif; letter-spacing: normal; margin-top: 1.6rem; }
+.account-note, #history { color: var(--muted); font-size: .9rem; }
+#account-form { display: grid; gap: .55rem; margin: 1.35rem 0 1rem; }
+#account-form label { font-size: .9rem; font-weight: 650; }
+#nickname { width: 100%; padding: .65rem .8rem; font: inherit; background: var(--bg); border: 1px solid #674954; border-radius: .38rem; color: var(--ink); }
+#account-form .button { margin-top: .65rem; }
+#account-error:not(:empty) { color: #ffa092; margin-top: 1rem; }
+#history { list-style: none; padding: 0; margin: .85rem 0 1.5rem; }
+.history-entry { display: flex; align-items: flex-start; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); font-size: .84rem; }
+.history-entry .monogram { flex-shrink: 0; margin: .25rem 0 0; }
+.history-entry h4 { font: 1.65rem/1.15 var(--serif); color: var(--ink); margin: .15em 0; }
+.history-entry h4 + p { color: var(--accent); }
+.history-entry time { font-size: .76rem; }
+@media (max-width: 860px) {
+    .header-inner { flex-wrap: wrap; height: auto; padding-block: .8rem; gap: .7rem; }
+    nav { order: 1; width: 100%; margin: 0; justify-content: space-between; }
+    .account-actions { margin: 0; gap: .7rem; }
+}
 @media (max-width: 760px) {
     .wrap { width: calc(100% - 2rem); }
     .brand small { display: none; }
@@ -122,7 +157,9 @@ aside.custom { margin-top: .8rem; }
     .about { gap: 0; }
 }
 @media (max-width: 440px) {
-    .header-inner { height: 3.65rem; }
+    .account-actions .button, .account-actions .plain { font-size: .8rem; }
+    .account-actions .button { padding-inline: .55rem; }
+    dialog .kicker { font-size: .63rem; }
     nav a { font-size: .8rem; }
     h1 { font-size: clamp(2.8rem, 13vw, 3.5rem); }
     .hero-inner { min-height: 35rem; }

@@ -9,6 +9,7 @@
 <link rel="icon" href="{{ url_for('static', path='/favicon.png') }}" type="image/png">
 <link rel="stylesheet" href="{{ url_for('static', path='/site.css') }}">
 <script src="{{ url_for('static', path='/quiz.js') }}" defer></script>
+<script src="{{ url_for('static', path='/account.js') }}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -16,8 +17,39 @@
     <div class="wrap header-inner">
         <a href="#main" class="brand"><span aria-hidden="true"></span> ХОКИНС <small> / ИНДИАНА</small></a>
         <nav aria-label="Навигация"><a href="#quiz">Тест</a><a href="#profiles">Герои</a><a href="#about">О проекте</a></nav>
+        <div class="account-actions">
+            {% if user %}
+            <button type="button" class="button secondary" id="open-profile">Мой профиль</button>
+            {% else %}
+            <button type="button" class="plain" id="login">Войти</button>
+            <button type="button" class="button secondary" id="register">Регистрация</button>
+            {% endif %}
+        </div>
     </div>
 </header>
+<dialog id="account" aria-labelledby="account-title">
+    <button class="dismiss" type="button" aria-label="Закрыть">×</button>
+    <p class="kicker">ХОКИНС / {% if user %}МОЙ ПРОФИЛЬ{% else %}ТЕСТОВЫЙ РЕЖИМ{% endif %}</p>
+    {% if user %}
+    <h2 id="account-title">{{ user.name }}</h2>
+    <h3>Мои результаты</h3>
+    <ol id="history" aria-live="polite"></ol>
+    <div class="quiz-actions">
+        <button type="button" id="to-quiz" class="button primary">К тесту</button>
+        <button type="button" id="logout" class="plain">Выйти</button>
+    </div>
+    {% else %}
+    <h2 id="account-title">Вход</h2>
+    <p class="account-note">Вход без пароля. Любой, кто знает никнейм, может открыть этот профиль.</p>
+    <form id="account-form">
+        <label for="nickname">Никнейм</label>
+        <input id="nickname" name="name" autocomplete="username" maxlength="40" placeholder="Например, Сигнал85" required autofocus>
+        <button class="button primary" type="submit" id="account-submit">Войти</button>
+    </form>
+    <button class="plain" type="button" id="switch-mode">Зарегистрироваться</button>
+    {% endif %}
+    <p role="alert" id="account-error"></p>
+</dialog>
 <main id="main">
     <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero-inner">
@@ -58,6 +90,10 @@
                 </div>
                 <section id="result" hidden aria-labelledby="result-title">
                     <div id="portrait"></div>
+                    <div class="save-result">
+                        <span id="save-status" role="status"></span>
+                        <button class="plain" type="button" id="result-account">{% if user %}Мой профиль{% else %}Войти и сохранить результат{% endif %}</button>
+                    </div>
                     {% if settings.SITE_RESULT_NOTE %}<p class="custom">{{ settings.SITE_RESULT_NOTE }}</p>{% endif %}
                     <div class="quiz-actions"><button type="button" class="button secondary" id="restart">Пройти заново</button><button type="button" class="button primary" id="share">Скопировать результат</button></div>
                     <p id="share-status" role="status"></p>
@@ -84,7 +120,7 @@
         <div>
             <details open><summary>Как выбирается персонаж?</summary><p>Каждый ответ даёт очки двум персонажам за основную и дополнительную черту. При равном счёте важнее прямые совпадения. Если и они равны, решает последний ответ, который различает этих героев.</p></details>
             <details><summary>Нужно ли знать сюжет?</summary><p>Нет. Все 15 ситуаций придуманы для теста и понятны сами по себе. В результатах нет сюжетных развязок.</p></details>
-            <details><summary>Где хранятся ответы?</summary><p>Ответы остаются в текущей вкладке, поэтому переживают перезагрузку. Тест не отправляет их на сервер.</p></details>
+            <details><summary>Где хранятся ответы?</summary><p>Ответы остаются в текущей вкладке. Если ты вошёл в профиль, на сервере сохраняются только два персонажа и дата прохождения. Вход тестовый — историю можно открыть по никнейму без пароля.</p></details>
             {% if show_enabled %}<aside id="show" class="show" data-url="{{ url_for('show_metadata') }}" hidden></aside>{% endif %}
         </div>
     </section>
@@ -94,5 +130,6 @@
     {% if settings.SITE_CONTACT %}<p>{{ settings.SITE_CONTACT }}</p>{% endif %}
 </footer>
 <script id="quiz-data" type="application/json">{{ quiz|tojson }}</script>
+<script id="user-data" type="application/json">{{ user|tojson }}</script>
 </body>
 </html>

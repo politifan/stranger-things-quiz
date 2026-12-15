@@ -2,7 +2,9 @@
 
 const { chapters, profiles, questions } = JSON.parse(document.querySelector("#quiz-data").textContent);
 const byId = (id) => document.getElementById(id);
-const storageKey = "hawkins-quiz-v1";
+const user = JSON.parse(byId("user-data").textContent);
+const quizKey = (account) => account ? `hawkins-quiz-v1:${account.id}` : "hawkins-quiz-v1";
+const storageKey = quizKey(user);
 const chapterSteps = [...document.querySelectorAll(".route li")];
 const answerLetters = ["А", "Б", "В", "Г"];
 const play = byId("play");
@@ -10,6 +12,8 @@ const result = byId("result");
 let answers = [];
 let index = 0;
 let finished = false;
+let attempt = null;
+let recorded = false;
 let shareText = "";
 
 try {
@@ -20,16 +24,22 @@ try {
         answers = saved.answers;
         index = Number.isInteger(saved.index) ? Math.max(0, Math.min(saved.index, answers.length, questions.length - 1)) : 0;
         finished = saved.finished === true && answers.length === questions.length;
+        if (finished) {
+            attempt = saved.attempt;
+            recorded = saved.recorded === true;
+        }
     }
 } catch {
     // The quiz also works when storage is unavailable.
 }
 
-function save() {
+function save(key = storageKey) {
     try {
-        sessionStorage.setItem(storageKey, JSON.stringify({ answers, index, finished }));
+        sessionStorage.setItem(key, JSON.stringify({ answers, index, finished, attempt, recorded }));
+        return true;
     } catch {
         // Keep the current run in memory.
+        return false;
     }
 }
 
@@ -111,6 +121,11 @@ function renderResult(focus = true) {
     byId("share-status").textContent = "";
     play.hidden = true;
     result.hidden = false;
+    if (!attempt) {
+        attempt = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        save();
+    }
+    result.dispatchEvent(new CustomEvent("portrait", { detail: { winner: first, runner_up: second } }));
     if (focus) title.focus({ preventScroll: true });
 }
 
@@ -148,6 +163,8 @@ byId("restart").addEventListener("click", () => {
     answers = [];
     index = 0;
     finished = false;
+    attempt = null;
+    recorded = false;
     save();
     renderQuestion();
     byId("quiz-panel").scrollIntoView({ block: "nearest" });
@@ -180,6 +197,8 @@ async function renderShow() {
     }
 }
 
-if (finished) renderResult(false);
-else renderQuestion(false);
-renderShow();
+document.addEventListener("DOMContentLoaded", () => {
+    if (finished) renderResult(false);
+    else renderQuestion(false);
+    renderShow();
+});
